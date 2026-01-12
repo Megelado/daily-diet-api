@@ -86,20 +86,18 @@ def create_snack():
     if not nome or not date_str:
         return jsonify({"message": "Dados inválidos"}), 400
 
-    # ✅ CONVERSÃO CORRETA DA DATA
     try:
         date = datetime.fromisoformat(date_str)
     except ValueError:
         return jsonify({"message": "Formato de data inválido"}), 400
 
-    # ✅ CONVERSÃO CORRETA DO BOOLEAN
     is_true = str(is_true).lower() == "true"
 
     snack = Snack(
         nome=nome,
         desc=desc,
-        date=date,          # datetime aqui ✔
-        isTrue=is_true      # boolean aqui ✔
+        date=date,
+        isTrue=is_true
     )
 
     db.session.add(snack)
@@ -107,6 +105,36 @@ def create_snack():
 
     return jsonify({"message": "Snack criado com sucesso!"}), 201
 
+@app.route('/snack/<int:snack_id>', methods=['PUT'])
+@login_required
+def update_snack(snack_id):
+    data = request.json
+
+    nome = data.get('nome')
+    desc = data.get('desc')
+    date_str = data.get('date')
+    is_true = data.get('isTrue')
+
+    snack = Snack.query.get(snack_id)
+
+    if not snack:
+        return jsonify({"message": "Snack não encontrado"}), 404
+
+    if nome:
+        snack.nome = nome
+    if desc:
+        snack.desc = desc
+    if date_str:
+        try:
+            snack.date = datetime.fromisoformat(date_str)
+        except ValueError:
+            return jsonify({"message": "Formato de data inválido"}), 400
+    if is_true is not None:
+        snack.isTrue = str(is_true).lower() == "true"
+
+    db.session.commit()
+
+    return jsonify({"message": "Snack atualizado com sucesso!"}), 200
 
 if __name__ == '__main__':
     app.run(debug=True)
