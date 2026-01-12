@@ -149,5 +149,21 @@ def delete_snack(snack_id):
 
     return jsonify({"message": "Snack deletado com sucesso!"}), 200
 
+@app.route('/snack', methods=['GET'])
+@login_required
+def get_snacks():
+    snacks = Snack.query.all()
+    return jsonify([snack.to_dict() for snack in snacks]), 200
+
+@app.route('/snack/<int:snack_id>', methods=['GET'])
+@login_required
+def get_snack(snack_id):
+    snack = Snack.query.get(snack_id)
+
+    if not snack:
+        return jsonify({"message": "Snack não encontrado"}), 404
+
+    return jsonify(snack.to_dict()), 200
+
 if __name__ == '__main__':
     app.run(debug=True)
