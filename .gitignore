@@ -1,0 +1,6 @@
+.venv
+docker-compose.yml
+Dockerfile
+/instance
+/__pycache__
+__pycache__
